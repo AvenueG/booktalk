@@ -193,9 +193,9 @@ class AuthRequest(BaseModel):
 
 # ---------- 页面 ----------
 @app.get("/", response_class=HTMLResponse)
-def index() -> str:
+def index() -> HTMLResponse:
     path = Path(__file__).parent / "static" / "index.html"
-    return path.read_text(encoding="utf-8")
+    return HTMLResponse(path.read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/personas")

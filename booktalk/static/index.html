@@ -63,7 +63,7 @@
     --selbar-hover: #48484a;
     --shadow: rgba(0,0,0,.4);
   }
-  /* 手电筒模式：仅正文（书）被暗色遮罩 + 光斑聚焦；目录/顶栏/底栏/聊天等 UI 保持日间正常显示，不变暗 */
+  /* 手电筒：暗色遮罩只盖正文（书）+ 光斑聚焦；周边 UI 跟随当前明暗主题（日间手电筒=亮底黑遮罩，暗夜手电筒=深底黑遮罩只留光斑） */
   /* 笔记编辑器（Vditor）暗夜可读性：它把正文固定成深灰 #24292e，压在深底上读不清；这里对齐页面色 */
   :root[data-theme="dark"] #notes-editor .vditor,
   :root[data-theme="flash"] #notes-editor .vditor {
@@ -110,7 +110,9 @@
   #rail.collapsed #rail-body { display: none; }
   .rail-sec { display: flex; flex-direction: column; gap: 6px; }
   .rail-sec:last-child { flex: 1; min-height: 0; }
-  .rail-sec-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .rail-sec-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .rail-here { border: none; background: transparent; color: var(--text); cursor: pointer; padding: 4px; border-radius: 5px; line-height: 0; flex: none; }
+  .rail-here:hover { color: var(--text); background: var(--seg-bg); }
   #rail-import { border: 1px solid var(--border); background: var(--accent); color: #fff; font-size: 13px; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
   #rail-import:hover { opacity: .9; }
   #rail-import.importing { opacity: .6; cursor: default; }
@@ -130,9 +132,10 @@
   .rl-ch-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rl-ch.hd-1 { font-size: 12px; color: var(--text); }
   .rl-ch.active { color: var(--accent); }
-  .rl-ch.active::after { content: ''; flex: none; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #eab308; }
-  .rl-row { position: relative; margin: 0 0 8px; cursor: pointer; }
-  .rl-dot { position: absolute; left: 9px; top: 15px; transform: translate(-50%, -50%); width: 10px; height: 10px; border-radius: 50%; background: #4a90d9; z-index: 2; }
+  .rl-ch.active::before { content: ''; flex: none; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #eab308; }
+  /* -26px 抵消 .rl-inner 的 26px 左内边距：让 .rl-dot/.rl-conn 以轴上 0 为基准，圆点落在轴上而不是压着卡片文字 */
+  .rl-row { position: relative; margin: 0 0 8px -26px; padding-left: 26px; cursor: pointer; }
+  .rl-dot { position: absolute; left: 9px; top: 15px; transform: translate(-50%, -50%) scale(var(--dock, 1)); transform-origin: center; width: 10px; height: 10px; border-radius: 50%; background: #4a90d9; z-index: 2; transition: transform .15s var(--ease-out); }
   .rl-dot.bm { border-radius: 2px; background: #e8a33d; }
   .rl-conn { position: absolute; left: 9px; top: 15px; width: 17px; height: 2px; background: var(--border); }
   .rail-empty { font-size: 12px; color: var(--muted); padding: 6px 4px 6px 26px; }
@@ -186,6 +189,7 @@
   #guide-row { display: flex; gap: 8px; margin-top: 8px; }
   #guide-row button { flex: 1; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 13px; padding: 0 14px; min-height: 40px; border-radius: 20px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
   #guide-row button:hover { border-color: var(--accent); color: var(--accent); }
+  #guide-row #guide-fullscreen { flex: 0 0 auto; width: 40px; padding: 0; }
   #guide-panel {
     position: absolute; left: 14px; right: 14px; bottom: 66px; z-index: 5;
     background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
@@ -295,6 +299,22 @@
       rgba(0,0,0,.94) 100%);
   }
 
+  /* 沉浸阅读：只留正文，其余 UI 全部隐藏（手电筒保留，主题/纸张仍生效） */
+  body.reading-focus #rail,
+  body.reading-focus #chat { display: none; }
+  body.reading-focus #sidebar { width: 100%; min-width: 0; border-right: none; }
+  body.reading-focus #book-header,
+  body.reading-focus #reading-panel,
+  body.reading-focus #toc,
+  body.reading-focus #book-footer,
+  body.reading-focus #guide-panel,
+  body.reading-focus #toast,
+  body.reading-focus #selbar,
+  body.reading-focus #cite-pop,
+  body.reading-focus #annot-pop,
+  body.reading-focus #settings-overlay { display: none !important; }
+  body.reading-focus #book-content { flex: 1 1 auto; width: 100%; max-width: 760px; margin: 0 auto; padding: 48px 28px 128px; }
+
   /* 右：聊天（Apple 风格） */
   #chat { flex: 1; display: flex; flex-direction: column; background: var(--bg); }
   #chat-header { min-height: 52px; padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; background: var(--panel); }
@@ -308,6 +328,9 @@
   #mode-wrap::before { content: ''; position: absolute; top: -4px; bottom: -4px; right: 100%; width: 10px; }
   #mode-toggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 32px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); border-radius: 8px; cursor: pointer; }
   #mode-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  #flash-toggle { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 32px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); border-radius: 8px; cursor: pointer; flex: none; }
+  #flash-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  #flash-toggle.on { color: #fff; background: var(--accent); border-color: var(--accent); }
   #mode-menu { position: absolute; top: 50%; right: 100%; margin-right: 6px; transform: translateY(-50%); z-index: 40; display: none; flex-direction: row; align-items: center; gap: 2px; padding: 5px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 20px var(--shadow); white-space: nowrap; }
   #mode-wrap:hover #mode-menu { display: flex; }
   #mode-menu button { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; color: var(--text); font-size: 13px; padding: 6px 9px; border-radius: 7px; cursor: pointer; }
@@ -471,6 +494,8 @@
   .podcast-lib-head .po-label { flex: 1; color: var(--muted); font-size: 12px; }
   .podcast-lib-head button { border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; padding: 4px 10px; border-radius: 7px; cursor: pointer; }
   .podcast-lib-head button:hover { border-color: var(--accent); color: var(--accent); }
+  #podcast-lib-gen { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #podcast-lib-gen:hover { opacity: .92; color: #fff; }
   .podcast-lib-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
   .podcast-lib-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); background: var(--bg); border-radius: 10px; }
   .podcast-lib-item .pdl-title { flex: 1; color: var(--text); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -508,19 +533,19 @@
     <div id="rail-toggle" title="折叠 / 展开侧栏"></div>
     <div id="rail-body">
       <div class="rail-sec">
-        <div class="rail-sec-title" data-icon="book-open" data-icon-size="sm">书籍</div>
+        <div class="rail-sec-title"><span data-icon="book-open" data-icon-size="sm">书籍</span></div>
         <button id="rail-import" data-icon="plus" title="导入一本新书（PDF/EPUB/MD/TXT）">导入新书</button>
         <div id="rail-books"></div>
       </div>
       <div class="rail-sec">
-        <div class="rail-sec-title" data-icon="bookmark" data-icon-size="sm">批注 · 书签</div>
+        <div class="rail-sec-title"><span data-icon="bookmark" data-icon-size="sm">批注 · 书签</span><button id="rail-here" data-icon="dot" data-icon-size="sm" title="回到当前阅读位置"></button></div>
         <div id="rail-overview"></div>
       </div>
     </div>
     <div id="rail-mini">
       <button class="rail-mini-btn" data-icon="plus" id="mini-import" title="导入新书"></button>
       <button class="rail-mini-btn" data-icon="list" id="mini-timeline" title="时间轴 · 批注书签"></button>
-      <button class="rail-mini-btn" data-icon="radio" id="mini-podcast" title="播客"></button>
+      <button class="rail-mini-btn" data-icon="radio" id="mini-podcast" title="播客库"></button>
       <button class="rail-mini-btn" data-icon="settings" id="mini-settings" title="设置"></button>
     </div>
   </nav>
@@ -571,6 +596,7 @@
       <div id="guide-row">
         <button id="guide-open" data-icon="play" title="跟着读：AI 带你一段一段往下读，读完聊聊 / 考考你">跟着读</button>
         <button id="guide-recap-btn" title="我读到哪了？30 秒找回上下文">复盘</button>
+        <button id="guide-fullscreen" title="全屏阅读（回车）"></button>
       </div>
       <div id="flash-controls" style="display:none">
         <span class="fc-hint">触控板捏合 / ⌘滚轮 / ↑↓ 调光圈</span>
@@ -614,10 +640,10 @@
         <div id="mode-menu">
           <button data-mode="light" data-icon="sun">日间</button>
           <button data-mode="dark" data-icon="moon">暗夜</button>
-          <button data-mode="flash" data-icon="flashlight">手电筒</button>
         </div>
       </div>
-      <button id="podcast" data-icon="radio" title="双人播客：读完全书后生成一段两个主播的对谈音频">播客</button>
+      <button id="flash-toggle" data-icon="flashlight" title="手电筒：跟着指针聚焦正文（再点关闭）"></button>
+      <button id="podcast" data-icon="radio" title="播客：生成新播客，或收听已保存的播客">播客</button>
       <button id="settings-btn" data-icon="settings" title="设置：API Key / 人设 / 深度">设置</button>
     </div>
     <div id="messages"></div>
@@ -657,7 +683,7 @@
       </div>
     </div>
     <div id="podcast-library">
-      <div class="podcast-lib-head"><span class="po-label">播客库</span><button id="podcast-lib-refresh" data-icon="history">刷新</button></div>
+      <div class="podcast-lib-head"><span class="po-label">播客库</span><button id="podcast-lib-gen" data-icon="radio">生成新播客</button><button id="podcast-lib-refresh" data-icon="history" title="刷新"></button><button id="podcast-lib-close" data-icon="x" title="关闭"></button></div>
       <div id="podcast-lib-list" class="podcast-lib-list"></div>
     </div>
     <div id="podcast-bar">
@@ -665,11 +691,11 @@
       <audio id="podcast-audio" controls style="display:none"></audio>
       <button id="podcast-interrupt" style="display:none" data-icon="mic" title="插嘴：暂停播客，你说话，两位主播答你，然后继续播">插嘴</button>
       <button id="podcast-auto" style="display:none" data-icon="headphones" title="自动插嘴：播客播放时保持监听，你一开口就暂停回答（建议戴耳机，避免麦克风收到播客声）">自动插嘴</button>
-      <button id="podcast-more" title="更多：自定义 / 播客库 / 下载">⋯</button>
+      <button id="podcast-more" title="更多：生成 / 播客库 / 下载">⋯</button>
       <button id="podcast-close" data-icon="x"></button>
     </div>
     <div id="podcast-more-menu">
-      <button id="podcast-options-btn" data-icon="settings">自定义</button>
+      <button id="podcast-options-btn" data-icon="radio">生成播客</button>
       <button id="podcast-lib-btn" data-icon="book-open">播客库</button>
       <button id="podcast-download" style="display:none" data-icon="download">下载 mp3</button>
     </div>
@@ -802,6 +828,9 @@
     'history': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
     'type': '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
     'zap': '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    'dot': '<circle cx="12" cy="12" r="8" style="fill:currentColor;stroke:none"/>',
+    'maximize': '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+    'minimize': '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
   };
   function icon(name, size) {
     const body = ICONS[name] || '';
@@ -914,7 +943,7 @@
     $('reply-chip').style.display = 'none';
   }
 
-  // ---------- 显示模式：日间 / 暗夜 / 手电筒 ----------
+  // ---------- 显示模式：日间 / 暗夜 ----------
   let currentMode = 'light';
   function isDarkMode() {
     return currentMode === 'dark';
@@ -922,27 +951,35 @@
   function setMode(mode) {
     currentMode = mode;
     try { localStorage.setItem('bt-theme', mode); } catch (e) {}
-    const flash = mode === 'flash';
-    document.documentElement.setAttribute('data-theme', flash ? 'flash' : mode);
-    syncVditorTheme(mode);
-    $('flashlight').style.display = flash ? 'block' : 'none';
-    $('flash-controls').style.display = flash ? '' : 'none';
-    const modeIcon = { light: 'sun', dark: 'moon', flash: 'flashlight' }[mode];
-    const modeLabel = { light: '日间', dark: '暗夜', flash: '手电筒' }[mode];
+    document.documentElement.setAttribute('data-theme', mode);
+    syncVditorTheme();
+    const modeIcon = { light: 'sun', dark: 'moon' }[mode];
+    const modeLabel = { light: '日间', dark: '暗夜' }[mode];
     $('mode-toggle').innerHTML = icon(modeIcon);
     $('mode-toggle').title = modeLabel;
     document.querySelectorAll('#mode-menu button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-    if (flash) { initFlashPos(); startFlashlight(); } else { stopFlashlight(); }
   }
   function initTheme() {
     const saved = localStorage.getItem('bt-theme');
     let mode = saved;
-    if (mode !== 'light' && mode !== 'dark' && mode !== 'flash') {
+    if (mode !== 'light' && mode !== 'dark') {
       mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
     setMode(mode);
   }
   document.querySelectorAll('#mode-menu button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  // ---------- 手电筒：独立开关，叠加在当前日间/暗夜主题之上 ----------
+  let flashOn = false;
+  function setFlash(on) {
+    flashOn = on;
+    $('flashlight').style.display = on ? 'block' : 'none';
+    $('flash-controls').style.display = on ? '' : 'none';
+    $('flash-toggle').classList.toggle('on', on);
+    $('flash-toggle').title = on ? '关闭手电筒' : '手电筒：跟着指针聚焦正文';
+    if (on) { initFlashPos(); startFlashlight(); } else { stopFlashlight(); }
+  }
+  $('flash-toggle').addEventListener('click', () => setFlash(!flashOn));
 
   // 手电筒：灯光跟随指针（rAF 平滑拖尾；减少动效偏好则直接贴到指针）
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -990,7 +1027,7 @@
   }
   function stopFlashlight() { if (flashRAF) { cancelAnimationFrame(flashRAF); flashRAF = null; } }
   bookContent.addEventListener('mousemove', (e) => {
-    if (currentMode !== 'flash') return;
+    if (!flashOn) return;
     const r = $('flashlight').getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
     if (reducedMotion) {
@@ -1003,17 +1040,70 @@
   });
   // 光圈：触控板双指捏合 / 鼠标 Cmd(Ctrl)+滚轮（同一 wheel 事件，pinch 也会带 ctrlKey）
   bookContent.addEventListener('wheel', (e) => {
-    if (currentMode !== 'flash') return;
+    if (!flashOn) return;
     if (e.ctrlKey || e.metaKey) { e.preventDefault(); nudgeFlashRadius(-e.deltaY * 0.5); }
   }, { passive: false });
   // 光圈：键盘 ↑↓（仅手电筒模式，不拦输入框）
   document.addEventListener('keydown', (e) => {
-    if (currentMode !== 'flash') return;
+    if (!flashOn) return;
     const t = e.target;
     if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable)) return;
     if (e.key === 'ArrowUp') { e.preventDefault(); nudgeFlashRadius(12); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); nudgeFlashRadius(-12); }
   });
+
+  // ---------- 沉浸阅读（原生 Fullscreen API + 只留正文，回车切换，避开输入/按钮等交互元素） ----------
+  function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function isReadingFocus() {
+    return document.body.classList.contains('reading-focus');
+  }
+  function setFullscreenIcon() {
+    const b = $('guide-fullscreen');
+    if (!b) return;
+    const on = isReadingFocus();
+    b.innerHTML = icon(on ? 'minimize' : 'maximize');
+    b.title = on ? '退出沉浸阅读（回车）' : '沉浸阅读 · 只留正文（回车）';
+  }
+  function enterReadingFocus() {
+    document.body.classList.add('reading-focus');
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req) { const p = req.call(el); if (p && p.catch) p.catch(function () {}); }
+    setFullscreenIcon();
+  }
+  function exitReadingFocus() {
+    document.body.classList.remove('reading-focus');
+    if (isFullscreen()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) { const p = exit.call(document); if (p && p.catch) p.catch(function () {}); }
+    }
+    setFullscreenIcon();
+  }
+  function toggleFullscreen() {
+    if (isReadingFocus()) exitReadingFocus();
+    else enterReadingFocus();
+  }
+  $('guide-fullscreen').addEventListener('click', toggleFullscreen);
+  function onFullscreenSync() {
+    // 用户按 Esc 退出浏览器全屏时，同步退掉沉浸阅读，避免「只留正文」卡在窗口里
+    if (!isFullscreen() && isReadingFocus()) document.body.classList.remove('reading-focus');
+    setFullscreenIcon();
+  }
+  document.addEventListener('fullscreenchange', onFullscreenSync);
+  document.addEventListener('webkitfullscreenchange', onFullscreenSync);
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const t = e.target;
+    if (!t) return;
+    const tag = t.tagName;
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A') return;
+    if (t.isContentEditable) return;
+    if (t.closest && t.closest('[contenteditable], button, a')) return;
+    toggleFullscreen();
+  });
+  setFullscreenIcon();
   document.querySelectorAll('#flash-shape button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('#flash-shape button').forEach(x => x.classList.toggle('active', x === b));
     applyFlashShape();
@@ -1563,11 +1653,7 @@
   $('rail-import').addEventListener('click', () => $('import-file').click());
   $('mini-import').addEventListener('click', () => $('import-file').click());
   $('mini-timeline').addEventListener('click', () => { setRailCollapsed(false); setTimeout(() => $('rail-overview').scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); });
-  $('mini-podcast').addEventListener('click', () => {
-    if (!$('podcast-bar').classList.contains('show')) openPodcastBar();
-    $('podcast-library').classList.add('show');
-    loadPodcastLibrary();
-  });
+  $('mini-podcast').addEventListener('click', togglePodcastLibrary);
   $('mini-settings').addEventListener('click', openSettings);
 
   // ---------- 批注 ----------
@@ -2312,7 +2398,7 @@
         const list = $('podcast-lib-list');
         list.innerHTML = '';
         const items = d.items || [];
-        if (!items.length) { list.innerHTML = '<div class="pdl-empty">还没有保存的播客</div>'; return; }
+        if (!items.length) { list.innerHTML = '<div class="pdl-empty">还没有保存的播客，点上方「生成新播客」创建</div>'; return; }
         items.forEach(it => {
           const url = '/api/podcast/' + it.id + '.mp3';
           const row = document.createElement('div');
@@ -2331,6 +2417,7 @@
             a.src = url; a.style.display = '';
             podcastScript = it.script || '';
             $('podcast-download').style.display = ''; $('podcast-interrupt').style.display = ''; $('podcast-auto').style.display = '';
+            showPodcastBar();
             setPodcastStatus('就绪 · ' + (it.title || ''));
             a.play().catch(() => {});
           };
@@ -2350,16 +2437,27 @@
       })
       .catch(() => {});
   }
-  function openPodcastBar() {
-    const bar = $('podcast-bar');
-    if (bar.classList.contains('show')) { bar.classList.remove('show'); $('podcast-options-overlay').classList.remove('show'); return; }
-    bar.classList.add('show');
-    if (!$('podcast-audio').src) $('podcast-options-overlay').classList.add('show');
+  function openPodcastLibrary() {
+    $('podcast-library').classList.add('show');
+    $('podcast-options-overlay').classList.remove('show');
+    $('podcast-more-menu').classList.remove('show');
+    loadPodcastLibrary();
   }
+  function closePodcastLibrary() { $('podcast-library').classList.remove('show'); }
+  function togglePodcastLibrary() {
+    if ($('podcast-library').classList.contains('show')) closePodcastLibrary(); else openPodcastLibrary();
+  }
+  function openPodcastGen() {
+    $('podcast-options-overlay').classList.add('show');
+    $('podcast-library').classList.remove('show');
+    $('podcast-more-menu').classList.remove('show');
+  }
+  function showPodcastBar() { $('podcast-bar').classList.add('show'); }
   async function makePodcast() {
     if (podcastBusy) return;
     podcastBusy = true;
     $('podcast-options-overlay').classList.remove('show');   // 生成时收起弹窗，露出底部播放条
+    showPodcastBar();
     const len = podcastLen;
     const fmt = podcastFormat;
     const instructions = ($('podcast-instr').value || '').trim();
@@ -2723,12 +2821,14 @@
     b.innerHTML = icon('headphones') + ' ' + (on ? '自动插嘴中' : '自动插嘴');
     if (on) armAutoListen(); else stopAutoListen();
   }
-  $('podcast').addEventListener('click', openPodcastBar);
+  $('podcast').addEventListener('click', togglePodcastLibrary);
   $('podcast-make').addEventListener('click', makePodcast);
   $('podcast-more').addEventListener('click', () => $('podcast-more-menu').classList.toggle('show'));
-  $('podcast-options-btn').addEventListener('click', () => { $('podcast-options-overlay').classList.toggle('show'); $('podcast-more-menu').classList.remove('show'); });
-  $('podcast-lib-btn').addEventListener('click', () => { $('podcast-library').classList.toggle('show'); loadPodcastLibrary(); $('podcast-more-menu').classList.remove('show'); });
+  $('podcast-options-btn').addEventListener('click', openPodcastGen);
+  $('podcast-lib-btn').addEventListener('click', openPodcastLibrary);
   $('podcast-lib-refresh').addEventListener('click', loadPodcastLibrary);
+  $('podcast-lib-gen').addEventListener('click', openPodcastGen);
+  $('podcast-lib-close').addEventListener('click', closePodcastLibrary);
   // 生成弹窗：格式卡片 + 时长分段 + 关闭
   document.querySelectorAll('#podcast-options .pf-card').forEach(c => {
     c.addEventListener('click', () => {
@@ -3342,7 +3442,20 @@
   applyReading();
   $('key-toggle').classList.toggle('on', keyOn);
   attachDockMagnify($('progress-ticks'), '.bm-tick');
-  attachDockMagnify($('rail-overview'), '.rl-ch, .rail-card', { axis: 'y', maxScale: 1.18, radius: 150 });
+  attachDockMagnify($('rail-overview'), '.rl-ch, .rail-card, .rl-dot', { axis: 'y', maxScale: 1.18, radius: 150 });
+
+  // 「回到当前位置」：正文滚回「你在此」小三角所在的当前章节，轴也滚到那一行
+  function goHere() {
+    const active = document.querySelector('#rail-overview .rl-ch.active');
+    const id = active ? active.dataset.target : currentHeadingId();
+    const h = id ? document.getElementById(id) : null;
+    if (!h) return;
+    h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    syncChapterActive(id);
+    const row = active || document.querySelector('#rail-overview .rl-ch[data-target="' + id + '"]');
+    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('rail-here').addEventListener('click', goHere);
   setRailCollapsed(false);
   initAuth();
   loadPersonas();

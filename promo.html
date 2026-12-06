@@ -1,0 +1,560 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>BookTalk 宣传片</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    /* 深色科技舞台 + 16bit 复古像素主角（BookTalk 暗夜蓝 + Claude 橙） */
+    --stage: #0b0d12;
+    --stage-2: #0f1219;
+    --panel: #171a21;
+    --panel-2: #1f242e;
+    --line: #2a3040;
+    --text: #e8ecf4;
+    --muted: #8b93a7;
+    --blue: #0a84ff;
+    --blue-soft: #17325a;
+    --orange: #ff7a1a;
+    --orange-soft: #3a2413;
+    --green: #34c759;
+    --yellow: #eab308;
+    --paper: #fbfaf7;
+    --ink: #2a2925;
+    --font-pixel: 'Press Start 2P', 'Noto Sans SC', monospace;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--stage);
+    color: var(--text);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: max(18px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  button { font-family: inherit; }
+
+  .page { width: min(100%, 1080px); display: flex; flex-direction: column; gap: 12px; }
+
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font-family: var(--font-pixel); font-size: 13px; color: var(--orange); letter-spacing: 1px; }
+  .brand small { color: var(--muted); font-family: var(--font-ui); font-size: 12px; letter-spacing: 0; margin-left: 8px; }
+  .top .hint { color: var(--muted); font-size: 12px; }
+
+  /* ---------- 16:9 舞台 ---------- */
+  .stage-wrap { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--stage); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  #stage { position: relative; width: 100%; aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; background: radial-gradient(120% 120% at 50% 0%, #12161f 0%, #0b0d12 60%); }
+
+  .scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  .scene.active { opacity: 1; }
+
+  /* BookTalk 通用 App 骨架 */
+  .app { position: absolute; inset: 4cqw; border-radius: 2cqw; background: var(--panel); border: 1px solid var(--line); display: flex; overflow: hidden; }
+  .side { width: 22cqw; flex: none; background: var(--stage-2); border-right: 1px solid var(--line); padding: 2.4cqw 1.6cqw; display: flex; flex-direction: column; gap: 1.4cqw; }
+  .side-title { font-size: 1.7cqw; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+  .book { height: 3.6cqw; border-radius: .8cqw; background: var(--panel-2); border: 1px solid var(--line); display: flex; align-items: center; gap: 1cqw; padding: 0 1cqw; font-size: 1.5cqw; color: var(--text); }
+  .book i { width: .8cqw; height: 2.6cqw; border-radius: .3cqw; background: var(--blue); flex: none; }
+  .book.new i { background: var(--orange); }
+  .main { flex: 1; display: flex; flex-direction: column; position: relative; padding: 3cqw; gap: 2cqw; min-width: 0; }
+
+  /* 通用小控件 */
+  .btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); font-size: 1.9cqw; padding: 1.2cqw 2cqw; border-radius: 1cqw; cursor: pointer; white-space: nowrap; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.orange { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  /* ---------- 主角：橙色像素方块小人（兼作鼠标指针） ---------- */
+  #char { position: absolute; left: 50%; top: 60%; width: 9cqw; height: 9cqw; margin: -4.5cqw 0 0 -4.5cqw; z-index: 40; transition: left .55s cubic-bezier(.33,1,.68,1), top .55s cubic-bezier(.33,1,.68,1); }
+  .char-body { width: 100%; height: 100%; position: relative; background: var(--orange); border: .5cqw solid #b34e00; border-radius: 1.4cqw; box-shadow: 0 .6cqw 0 #b34e00, 0 1.6cqw 3cqw rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; }
+  .char-face { display: flex; gap: 1.2cqw; align-items: center; margin-top: .6cqw; }
+  .eye { width: 1.1cqw; height: 2cqw; background: #fff; border-radius: .4cqw; }
+  .mouth { width: 2.4cqw; height: .5cqw; background: #7a3400; border-radius: .3cqw; margin-left: .2cqw; }
+  #char .pointer { position: absolute; right: -.4cqw; top: -.4cqw; width: 2.2cqw; height: 2.2cqw; border-right: .7cqw solid #fff; border-bottom: .7cqw solid #fff; transform: rotate(-45deg); opacity: 0; transition: opacity .2s; }
+  #char.acting .pointer { opacity: 1; }
+
+  #char.walk-in .char-body { animation: walk-in 1.3s steps(6, end) both; }
+  #char.hop .char-body { animation: hop .8s cubic-bezier(.34,1.56,.64,1); }
+  #char.wave .char-body { animation: wave 1.2s ease-in-out 2; }
+  #char.squash .char-body { animation: squash .22s ease; }
+  @keyframes walk-in { from { transform: translateX(-160cqw) } to { transform: translateX(0) } }
+  @keyframes hop { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-7cqw) } }
+  @keyframes wave { 0%,100% { transform: rotate(0) } 25% { transform: rotate(-8deg) } 50% { transform: rotate(8deg) } 75% { transform: rotate(-5deg) } }
+  @keyframes squash { 0%,100% { transform: scale(1,1) } 50% { transform: scale(.82,1.18) } }
+
+  /* 粒子 */
+  #fx { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
+  .p { position: absolute; width: .9cqw; height: .9cqw; background: var(--orange); border-radius: .2cqw; animation: pfly .5s ease-out forwards; }
+  @keyframes pfly { from { transform: translate(0,0) scale(1); opacity: 1 } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0 } }
+
+  /* ---------- 字幕 ---------- */
+  #subtitle { position: absolute; left: 50%; bottom: 3cqw; transform: translateX(-50%); max-width: 84%; text-align: center; font-size: 2.7cqw; color: #fff; background: rgba(0,0,0,.45); padding: 1cqw 2cqw; border-radius: 1cqw; z-index: 30; }
+  #subtitle mark { background: transparent; color: var(--orange); font-weight: 700; }
+  #caption { color: var(--muted); font-size: 13px; text-align: center; min-height: 20px; }
+  #caption mark { background: transparent; color: var(--orange); font-weight: 700; }
+
+  /* ---------- 控制条 ---------- */
+  .controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .ctl { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13px; padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+  .ctl:hover { border-color: var(--blue); color: var(--blue); }
+  .ctl.primary { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .ctl svg { width: 15px; height: 15px; }
+  .timeline { flex: 1; min-width: 180px; height: 6px; border-radius: 3px; background: var(--panel-2); cursor: pointer; position: relative; overflow: hidden; }
+  #progress { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--orange); border-radius: 3px; }
+  .ticks { position: relative; height: 6px; width: 100%; }
+  .tick { position: absolute; top: 0; width: 2px; height: 6px; background: var(--line); transform: translateX(-50%); }
+  .time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+
+  /* 播放遮罩 */
+  #overlay { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; background: rgba(8,10,14,.55); backdrop-filter: blur(1px); }
+  #overlay.hide { opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .play-big { width: 15cqw; height: 15cqw; border-radius: 50%; border: none; background: var(--orange); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2cqw rgba(255,122,26,.18), 0 3cqw 6cqw rgba(0,0,0,.4); }
+  .play-big svg { width: 6cqw; height: 6cqw; margin-left: .8cqw; }
+  .overlay-label { font-size: 2.2cqw; color: var(--text); letter-spacing: .1em; }
+
+  /* ---------- 分镜内部动画 ---------- */
+  /* S1 logo */
+  .s1-logo { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%); font-family: var(--font-pixel); font-size: 8cqw; color: #fff; letter-spacing: .04em; text-shadow: 0 0 4cqw rgba(255,122,26,.5); }
+  .s1-app { position: absolute; inset: 4cqw; border-radius: 2cqw; background: var(--panel); border: 1px solid var(--line); }
+  .scene#s1.active .s1-logo { animation: logoOut 3s ease forwards; }
+  .scene#s1.active .s1-app { opacity: 0; animation: appIn 3s ease forwards; }
+  @keyframes logoOut { 0% { opacity: 1; transform: translate(-50%,-50%) scale(1) } 40% { opacity: 1 } 100% { opacity: 0; transform: translate(-50%,-50%) scale(.9) } }
+  @keyframes appIn { 0%,40% { opacity: 0 } 100% { opacity: 1 } }
+
+  /* S2 导入/阅读 */
+  .s2-upload { border: .4cqw dashed var(--blue); border-radius: 1.4cqw; color: var(--muted); font-size: 2cqw; padding: 3cqw; text-align: center; }
+  .s2-pdf { position: absolute; left: 8cqw; top: 30cqw; width: 7cqw; height: 9cqw; background: #e5484d; border-radius: .8cqw; color: #fff; font-size: 1.6cqw; display: flex; align-items: center; justify-content: center; font-weight: 700; z-index: 5; }
+  .s2-progress { height: 1.2cqw; border-radius: .6cqw; background: var(--panel-2); overflow: hidden; }
+  .s2-progress i { display: block; height: 100%; width: 0; background: var(--blue); }
+  .s2-doc { font-size: 2cqw; line-height: 1.7; color: var(--text); }
+  .s2-doc mark { background: var(--yellow); color: #1a1500; padding: 0 .3cqw; border-radius: .3cqw; }
+  .s2-theme { display: flex; gap: 1cqw; }
+  .scene#s2.active .s2-pdf { animation: dragPdf 4s ease forwards; }
+  .scene#s2.active .s2-progress i { animation: fill 4s ease forwards; }
+  .scene#s2.active .s2-doc mark { animation: hlflash 4s ease forwards; }
+  .scene#s2.active .s2-theme .btn { animation: pulse 4s ease forwards; }
+  @keyframes dragPdf { 0%,6% { transform: translate(0,0); opacity: 1 } 30% { transform: translate(46cqw, 0); opacity: 1 } 46% { transform: translate(46cqw,0); opacity: 0 } 100% { transform: translate(46cqw,0); opacity: 0 } }
+  @keyframes fill { 0%,20% { width: 0 } 52% { width: 100% } 100% { width: 100% } }
+  @keyframes hlflash { 0%,55% { background: transparent; color: inherit } 62% { background: var(--yellow); color: #1a1500 } 100% { background: var(--yellow); color: #1a1500 } }
+  @keyframes pulse { 0%,60% { box-shadow: none } 70% { box-shadow: 0 0 0 .6cqw rgba(10,132,255,.5) } 100% { box-shadow: none } }
+
+  /* S3 问答 */
+  .s3-page { flex: 1.2; border-right: 1px solid var(--line); padding: 3cqw; font-size: 1.9cqw; line-height: 1.8; color: var(--text); position: relative; }
+  .s3-page mark { background: transparent; }
+  .scene#s3.active .s3-page mark { animation: citeGlow 4s ease forwards; }
+  @keyframes citeGlow { 0%,58% { background: transparent } 68% { background: var(--yellow); color: #1a1500 } 100% { background: var(--yellow); color: #1a1500 } }
+  .s3-chat { flex: 1; padding: 3cqw; display: flex; flex-direction: column; gap: 2cqw; min-width: 0; }
+  .bubble { border-radius: 1.6cqw; padding: 1.8cqw 2.2cqw; font-size: 1.9cqw; line-height: 1.6; max-width: 90%; }
+  .bubble.q { align-self: flex-end; background: var(--blue); color: #fff; }
+  .bubble.a { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); color: var(--text); }
+  .bubble sup { color: var(--orange); font-weight: 700; margin: 0 .2cqw; }
+  .s3-input { margin-top: auto; display: flex; gap: 1cqw; }
+  .s3-input .bar { flex: 1; border: 1px solid var(--line); border-radius: 1cqw; padding: 1.4cqw; font-size: 1.8cqw; color: var(--muted); background: var(--stage-2); }
+  .scene#s3.active .bubble.a { opacity: 0; animation: stream 4s steps(4, end) forwards; }
+  @keyframes stream { 0% { opacity: 0; transform: translateY(1cqw) } 18% { opacity: 1; transform: none } 100% { opacity: 1; transform: none } }
+
+  /* S4 笔记 */
+  .s4-toolbar { display: flex; gap: 1.4cqw; align-items: center; }
+  .s4-notes { flex: 1; display: flex; flex-direction: column; gap: 1.6cqw; opacity: 0; }
+  .n-ch { font-size: 1.8cqw; font-weight: 700; color: var(--blue); }
+  .n-item { font-size: 1.7cqw; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 1cqw; padding: 1.4cqw 1.8cqw; }
+  .n-item mark { background: transparent; color: var(--orange); }
+  .s4-spinner { width: 5cqw; height: 5cqw; border: .8cqw solid var(--panel-2); border-top-color: var(--blue); border-radius: 50%; position: absolute; left: 50%; top: 46%; margin: -2.5cqw; opacity: 0; }
+  .s4-toast { position: absolute; left: 50%; bottom: 6cqw; transform: translateX(-50%); background: var(--green); color: #fff; font-size: 1.9cqw; padding: 1.2cqw 2.4cqw; border-radius: 1cqw; opacity: 0; }
+  .scene#s4.active .s4-spinner { animation: spin .7s linear 4, spinFade 4s ease forwards; }
+  .scene#s4.active .s4-notes { animation: notesIn 4s ease forwards; }
+  .scene#s4.active .s4-toast { animation: toastIn 4s ease forwards; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  @keyframes spinFade { 0%,42% { opacity: 1 } 60%,100% { opacity: 0 } }
+  @keyframes notesIn { 0%,38% { opacity: 0; transform: translateY(2cqw) } 60% { opacity: 1; transform: none } 100% { opacity: 1 } }
+  @keyframes toastIn { 0%,80% { opacity: 0; transform: translateX(-50%) translateY(1cqw) } 88% { opacity: 1; transform: translateX(-50%) } 100% { opacity: 1 } }
+
+  /* S5 播客 */
+  .s5-hosts { display: flex; gap: 4cqw; align-items: center; justify-content: center; margin-top: 4cqw; }
+  .host { width: 12cqw; height: 12cqw; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 3cqw; color: #fff; }
+  .host.a { background: linear-gradient(135deg,#ff7a1a,#ff4d4d); }
+  .host.b { background: linear-gradient(135deg,#0a84ff,#5ac8fa); }
+  .s5-wave { display: flex; gap: .8cqw; align-items: center; justify-content: center; height: 8cqw; margin-top: 3cqw; }
+  .s5-wave i { width: 1cqw; background: var(--blue); border-radius: .4cqw; height: 30%; }
+  .s5-actions { display: flex; gap: 1.4cqw; justify-content: center; margin-top: 3cqw; }
+  .scene#s5.active .s5-wave i { animation: bounce 4s ease-in-out infinite; }
+  .scene#s5.active .s5-wave i:nth-child(2) { animation-delay: .1s }
+  .scene#s5.active .s5-wave i:nth-child(3) { animation-delay: .2s }
+  .scene#s5.active .s5-wave i:nth-child(4) { animation-delay: .3s }
+  .scene#s5.active .s5-wave i:nth-child(5) { animation-delay: .4s }
+  @keyframes bounce { 0%,100% { height: 30% } 50% { height: 95% } }
+
+  /* S6 设置 + slogan */
+  .s6-gear { position: absolute; right: 6cqw; top: 6cqw; width: 7cqw; height: 7cqw; color: var(--muted); }
+  .s6-panel { position: absolute; right: 2cqw; top: 12cqw; width: 34cqw; background: var(--panel-2); border: 1px solid var(--line); border-radius: 1.6cqw; padding: 3cqw; transform: translateX(40cqw); }
+  .s6-panel h4 { margin: 0 0 1.4cqw; font-size: 2.4cqw; }
+  .s6-panel .row { display: flex; justify-content: space-between; align-items: center; font-size: 1.8cqw; color: var(--muted); padding: 1cqw 0; border-bottom: 1px solid var(--line); }
+  .s6-panel .row b { color: var(--green); font-weight: 700; }
+  .slogan { position: absolute; left: 50%; bottom: 16cqw; transform: translateX(-50%); font-size: 4cqw; font-weight: 700; color: #fff; opacity: 0; white-space: nowrap; letter-spacing: .02em; }
+  .scene#s6.active .s6-panel { animation: slidePanel 2s ease forwards; }
+  .scene#s6.active .slogan { animation: sloganIn 2s ease forwards; }
+  @keyframes slidePanel { 0%,30% { transform: translateX(40cqw) } 55% { transform: translateX(0) } 100% { transform: translateX(0) } }
+  @keyframes sloganIn { 0%,55% { opacity: 0; transform: translateX(-50%) translateY(2cqw) } 80% { opacity: 1; transform: translateX(-50%) } 100% { opacity: 1 } }
+
+  @media (max-width: 560px) {
+    .top .hint { display: none; }
+    .brand small { display: none; }
+  }
+</style>
+
+<div class="page">
+  <div class="top">
+    <div class="brand">BookTalk <small>20 秒产品宣传片</small></div>
+    <div class="hint">点「播放」开始 · 可拖动进度 / 静音 · 橙色像素小人是「鼠标指针」</div>
+  </div>
+
+  <div class="stage-wrap">
+    <div id="stage">
+
+      <!-- S1 开场 -->
+      <section class="scene active" id="s1">
+        <div class="s1-app"></div>
+        <div class="s1-logo">BookTalk</div>
+      </section>
+
+      <!-- S2 导入 / 阅读 / 高亮 / 主题 -->
+      <section class="scene" id="s2">
+        <div class="app">
+          <div class="side">
+            <div class="side-title">书架</div>
+            <div class="book"><i></i>小王子</div>
+            <div class="book"><i></i>人类简史</div>
+            <div class="book new"><i></i>思考，快与慢</div>
+          </div>
+          <div class="main">
+            <div class="s2-upload">拖入 PDF / EPUB / TXT / MD</div>
+            <div class="s2-progress"><i></i></div>
+            <div class="s2-doc">系统一快速、直觉，系统二缓慢、理性。日常判断多由<mark>系统一</mark>主导……</div>
+            <div class="s2-theme"><span class="btn">☀ 日间</span><span class="btn">🌙 暗夜</span></div>
+          </div>
+          <div class="s2-pdf">PDF</div>
+        </div>
+      </section>
+
+      <!-- S3 引用问答 -->
+      <section class="scene" id="s3">
+        <div class="app">
+          <div class="s3-page">…我们的大部分决定，其实来自<mark>系统一</mark>的自动反应，而非理性计算。作者以大量实验证明这种直觉有时高效、有时会带来系统性偏差…</div>
+          <div class="s3-chat">
+            <div class="bubble q">这本书的核心观点是什么？</div>
+            <div class="bubble a">作者把思维分成两套系统：系统一快而直觉<sup>[1]</sup>，系统二慢而理性<sup>[2]</sup>，并指出我们要警惕系统一的偏差。</div>
+            <div class="s3-input"><div class="bar">问这本书任何问题…</div><span class="btn primary">发送</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S4 整理笔记 -->
+      <section class="scene" id="s4">
+        <div class="app">
+          <div class="main">
+            <div class="s4-toolbar"><span class="btn orange">整理笔记</span><span class="btn">导出</span></div>
+            <div class="s4-notes">
+              <div class="n-ch">第一章 · 两个系统</div>
+              <div class="n-item">高亮：<mark>系统一</mark>快速、自动、情绪化。</div>
+              <div class="n-item">批注：这里和「双系统」模型对应。</div>
+              <div class="n-ch">第二章 · 注意与努力</div>
+              <div class="n-item">高亮：<mark>心流</mark>需要持续的注意力投入。</div>
+            </div>
+          </div>
+          <div class="s4-spinner"></div>
+          <div class="s4-toast">✓ 已保存到笔记</div>
+        </div>
+      </section>
+
+      <!-- S5 可打断播客 -->
+      <section class="scene" id="s5">
+        <div class="app">
+          <div class="main" style="align-items:center">
+            <div class="s5-hosts"><div class="host a">A</div><div class="host b">B</div></div>
+            <div class="s5-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="s5-actions"><span class="btn orange">插嘴提问</span><span class="btn">下载</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S6 设置 + slogan -->
+      <section class="scene" id="s6">
+        <div class="app" style="background:var(--stage-2)">
+          <div class="s6-gear">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="100%" height="100%"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <div class="s6-panel">
+            <h4>设置</h4>
+            <div class="row"><span>运行方式</span><b>本地运行</b></div>
+            <div class="row"><span>数据</span><span>仅存本机</span></div>
+            <div class="row"><span>模型</span><span>DeepSeek</span></div>
+          </div>
+        </div>
+        <div class="slogan">你的本地私人读书搭子</div>
+      </section>
+
+      <!-- 主角 + 粒子 -->
+      <div id="char"><div class="char-body"><div class="char-face"><span class="eye"></span><span class="eye"></span><span class="mouth"></span></div></div><span class="pointer"></span></div>
+      <div id="fx"></div>
+
+      <!-- 字幕 -->
+      <div id="subtitle"></div>
+
+      <!-- 播放遮罩 -->
+      <div id="overlay">
+        <button class="play-big" id="play-big" aria-label="播放">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="overlay-label">播放宣传片</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="caption"></div>
+
+  <div class="controls">
+    <button class="ctl primary" id="btn-play">
+      <svg id="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="ic-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      <span id="play-label">播放</span>
+    </button>
+    <button class="ctl" id="btn-restart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      重播
+    </button>
+    <button class="ctl" id="btn-mute">
+      <svg id="ic-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+      <svg id="ic-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:none"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
+      <span id="mute-label">声音</span>
+    </button>
+    <div class="timeline" id="timeline">
+      <div id="progress"></div>
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="time" id="time">0.0 / 20.0s</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DURATION = 20;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage'), charEl = $('char'), fx = $('fx');
+  var subEl = $('subtitle'), capEl = $('caption'), progress = $('progress'), timeEl = $('time');
+
+  // ---------- 音频（8-bit SFX + 旁白语音） ----------
+  var audioCtx = null, soundOn = true, voiceArmed = false;
+  function ac() {
+    if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function blip(freq, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      var c = ac(); if (!c) return;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.14, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    } catch (e) {}
+  }
+  function sweep(f0, f1, dur, vol) {
+    if (!soundOn) return;
+    try {
+      var c = ac(); if (!c) return;
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f0, c.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f1, c.currentTime + dur);
+      g.gain.setValueAtTime(vol || 0.08, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    } catch (e) {}
+  }
+  function speak(text) {
+    if (!voiceArmed || !soundOn || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN'; u.rate = 1.06; u.pitch = 1.0;
+      var vs = window.speechSynthesis.getVoices() || [];
+      var v = vs.filter(function (x) { return /zh|cmn|chinese/i.test(x.lang); })
+               .find(function (x) { return /male|男|云希|云健|Yunxi|Yunjian|Ting-Ting/i.test(x.name); })
+            || vs.find(function (x) { return /zh|cmn|chinese/i.test(x.lang); });
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // ---------- 旁白 / 字幕 ----------
+  var NARRATION = {
+    s1: { html: '这里是 <mark>BookTalk</mark>，你的<mark>本地私人读书搭子</mark>', say: '这里是 BookTalk，你的本地私人读书搭子' },
+    s2: { html: '拖进 <mark>PDF</mark>，秒级解析；划一段，<mark>立刻高亮</mark>，日间暗夜一键切换', say: '拖进 PDF，秒级解析；划一段文字，立刻高亮；日间暗夜一键切换' },
+    s3: { html: '问它任何问题，答案带 <mark>引用上标</mark>，点一下<mark>跳回原文</mark>', say: '问它任何问题，答案带引用上标，点一下跳回原文' },
+    s4: { html: '一键<mark>整理笔记</mark>，按章节汇总所有<mark>高亮与批注</mark>', say: '一键整理笔记，按章节汇总所有高亮与批注' },
+    s5: { html: '双主播<mark>播客</mark>，随时<mark>插嘴打断</mark>，聊完接着播', say: '双主播播客，随时插嘴打断，聊完接着播' },
+    s6: { html: '<mark>本地运行</mark>，你的书、你的数据，只属于你', say: '本地运行，你的书、你的数据，只属于你' }
+  };
+
+  // ---------- 主角定位 ----------
+  var CHAR = {
+    s1: { x: 50, y: 58, cls: 'walk-in' },
+    s2: { x: 60, y: 62, cls: '' },
+    s3: { x: 74, y: 72, cls: '' },
+    s4: { x: 30, y: 22, cls: '' },
+    s5: { x: 50, y: 78, cls: '' },
+    s6: { x: 80, y: 14, cls: 'hop' }
+  };
+  function charTo(spec) {
+    charEl.style.left = spec.x + '%';
+    charEl.style.top = spec.y + '%';
+    charEl.className = 'char ' + (spec.cls || '');
+  }
+  function squash() { charEl.className += ' squash'; setTimeout(function () { charEl.className = charEl.className.replace(' squash', ''); }, 240); }
+  function burst() {
+    var r = charEl.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    var cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height / 2;
+    var w = stage.clientWidth, h = stage.clientHeight;
+    for (var i = 0; i < 7; i++) {
+      var p = document.createElement('span'); p.className = 'p';
+      var a = Math.random() * Math.PI * 2, d = (0.06 + Math.random() * 0.1) * w;
+      p.style.left = cx + 'px'; p.style.top = cy + 'px';
+      p.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      p.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      fx.appendChild(p);
+      setTimeout(function () { p.remove(); }, 520);
+    }
+  }
+
+  // ---------- 场景切换 ----------
+  function scene(id) {
+    var scenes = document.querySelectorAll('.scene');
+    for (var i = 0; i < scenes.length; i++) scenes[i].classList.remove('active');
+    var el = $(id); if (el) el.classList.add('active');
+    if (CHAR[id]) charTo(CHAR[id]);
+    var n = NARRATION[id];
+    if (n) { subEl.innerHTML = n.html; capEl.innerHTML = n.html; speak(n.say); }
+    blip(1200, 0.05, 'square', 0.1);
+  }
+
+  // ---------- 时间轴 ----------
+  var cues = [];
+  function at(t, fn) { cues.push({ t: t, fn: fn, done: false }); }
+
+  at(0.0, function () { scene('s1'); });
+  at(3.0, function () { scene('s2'); });
+  at(7.0, function () { scene('s3'); });
+  at(11.0, function () { scene('s4'); });
+  at(14.0, function () { scene('s5'); });
+  at(18.0, function () { scene('s6'); });
+
+  // 关键音效 / 交互节拍
+  at(1.1, function () { blip(660, 0.05); });
+  at(1.7, function () { charTo({ x: 50, y: 58, cls: 'wave' }); });
+  at(2.4, function () { squash(); burst(); blip(900, 0.04); });
+  at(4.2, function () { squash(); burst(); blip(880, 0.05); });
+  at(5.0, function () { sweep(200, 1100, 0.7); });
+  at(6.2, function () { squash(); blip(760, 0.05); });
+  at(8.6, function () { squash(); burst(); blip(660, 0.05); });
+  at(9.6, function () { squash(); burst(); blip(990, 0.04); });
+  at(12.2, function () { squash(); burst(); sweep(300, 1500, 0.7); });
+  at(13.2, function () { blip(1040, 0.05); });
+  at(15.6, function () { squash(); burst(); blip(700, 0.05); });
+  at(19.0, function () { squash(); burst(); sweep(900, 300, 0.4); });
+  at(19.3, function () { charTo({ x: 50, y: 52, cls: 'hop' }); });
+  at(19.7, function () { blip(1300, 0.05); });
+  cues.sort(function (a, b) { return a.t - b.t; });
+
+  // ---------- 播放引擎 ----------
+  var t = 0, playing = false, raf = null, last = null, cueIdx = 0;
+
+  function render() {
+    progress.style.width = (t / DURATION * 100) + '%';
+    timeEl.textContent = t.toFixed(1) + ' / ' + DURATION.toFixed(1) + 's';
+  }
+  function setPlayIcon() {
+    $('ic-play').style.display = playing ? 'none' : '';
+    $('ic-pause').style.display = playing ? '' : 'none';
+    $('play-label').textContent = playing ? '暂停' : '播放';
+  }
+  function runCues() {
+    while (cueIdx < cues.length && cues[cueIdx].t <= t) { cues[cueIdx].fn(); cueIdx++; }
+  }
+  function frame(ts) {
+    if (!playing) return;
+    if (last == null) last = ts;
+    var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    t += dt;
+    if (t >= DURATION) { t = DURATION; render(); runCues(); pause(); return; }
+    runCues(); render();
+    raf = requestAnimationFrame(frame);
+  }
+  function play() {
+    if (playing) return;
+    playing = true; last = null; voiceArmed = true; setPlayIcon();
+    $('overlay').classList.add('hide');
+    ac();
+    raf = requestAnimationFrame(frame);
+  }
+  function pause() {
+    playing = false; setPlayIcon();
+    if (raf) { cancelAnimationFrame(raf); raf = null; }
+    if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  }
+  function restart() {
+    pause();
+    voiceArmed = false;
+    t = 0; cueIdx = 0;
+    for (var i = 0; i < cues.length; i++) cues[i].done = false;
+    scene('s1');
+    subEl.innerHTML = ''; capEl.innerHTML = '';
+    render();
+    $('overlay').classList.remove('hide');
+  }
+
+  // ---------- 交互 ----------
+  $('play-big').addEventListener('click', play);
+  $('btn-play').addEventListener('click', function () { playing ? pause() : play(); });
+  $('btn-restart').addEventListener('click', restart);
+  $('btn-mute').addEventListener('click', function () {
+    soundOn = !soundOn;
+    $('ic-sound').style.display = soundOn ? '' : 'none';
+    $('ic-muted').style.display = soundOn ? 'none' : '';
+    $('mute-label').textContent = soundOn ? '声音' : '静音';
+    if (!soundOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  });
+  $('timeline').addEventListener('click', function (e) {
+    var r = this.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    t = p * DURATION;
+    // 重跑已到时间点的 cue（保证画面/字幕与进度一致）
+    cueIdx = 0;
+    var idx = 0; while (idx < cues.length && cues[idx].t <= t) { cues[idx].fn(); idx++; }
+    cueIdx = idx;
+    render();
+  });
+
+  // 进度刻度
+  var ticks = [0, 3, 7, 11, 14, 18, 20];
+  for (var k = 0; k < ticks.length; k++) {
+    var s = document.createElement('span'); s.className = 'tick';
+    s.style.left = (ticks[k] / DURATION * 100) + '%';
+    $('ticks').appendChild(s);
+  }
+
+  // 初始帧
+  scene('s1');
+  render();
+  setPlayIcon();
+})();
+</script>
